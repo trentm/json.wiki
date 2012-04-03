@@ -58,7 +58,78 @@ trent
 ewan
 ```
 
+# `-e CODE` will automatically process each element of an input array
 
+Executing code on the input with the `-e CODE` option has changed a bit in json3. In json2 you had to manually use '-a' to process each element of an input array:
 
+```
+$ echo '[{"name":"trent", "age":38}, {"name":"ewan", "age":4}]' | json2 -e 'age++'
 
+/Users/trentm/tm/dotfiles/home/bin/json:671
+        vm.runInNewContext(code, datum);
+           ^
+ReferenceError: age is not defined
+    at evalmachine.<anonymous>:1:1
+    at Socket.<anonymous> (/Users/trentm/tm/dotfiles/home/bin/json:671:12)
+    at Socket.emit (events.js:64:17)
+    at Pipe.onread (net.js:388:51)
+$ echo '[{"name":"trent", "age":38}, {"name":"ewan", "age":4}]' | json2 -a -e 'age++'
+{
+  "name": "trent",
+  "age": 39
+}
+{
+  "name": "ewan",
+  "age": 5
+}
+```
+
+I believe that usage of `-e CODE` will be much more common on an input *array* than an input *object*, so in json3 `-e CODE` will **automatically switch to array processing if the input is an array**:
+
+```
+$ echo '[{"name":"trent", "age":38}, {"name":"ewan", "age":4}]' | json3 -e 'age++'
+[
+  {
+    "name": "trent",
+    "age": 39
+  },
+  {
+    "name": "ewan",
+    "age": 5
+  }
+]
+```
+
+Note here that json3 doesn't suffer from the (often unwanted) side-effect of non-JSON output from json2's `-a` output. You can still use `-a` explicitly if you want that output:
+
+```
+$ echo '[{"name":"trent", "age":38}, {"name":"ewan", "age":4}]' | json3 -e 'age++' -a
+{
+  "name": "trent",
+  "age": 39
+}
+{
+  "name": "ewan",
+  "age": 5
+}
+$ echo '[{"name":"trent", "age":38}, {"name":"ewan", "age":4}]' | json3 -e 'age++' -a age
+39
+5
+```
+
+A **new `-A` option** can be used to force processing an array as a single item:
+
+```
+$ echo '[{"name":"trent", "age":38}, {"name":"ewan", "age":4}]' | json3 -A -e 'this[0].age++'
+[
+  {
+    "name": "trent",
+    "age": 39
+  },
+  {
+    "name": "ewan",
+    "age": 4
+  }
+]
+```
 
