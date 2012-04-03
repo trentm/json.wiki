@@ -133,3 +133,23 @@ $ echo '[{"name":"trent", "age":38}, {"name":"ewan", "age":4}]' | json3 -A -e 't
 ]
 ```
 
+To help understand the design a little bit: The **new `-c CODE` option also automatically switches to array processing** if the input is an array. However **handling of `LOOKUPS` does NOT automatically switch to array process** if the input is an array because that would have broken an important use case. As a result the following behave the same in json2 and json3:
+
+```
+$ echo '[{"name":"trent", "age":38}, {"name":"ewan", "age":4}]' | json2 0
+{
+  "name": "trent",
+  "age": 38
+}
+$ echo '[{"name":"trent", "age":38}, {"name":"ewan", "age":4}]' | json3 0
+{
+  "name": "trent",
+  "age": 38
+}
+$ echo '[{"name":"trent", "age":38}, {"name":"ewan", "age":4}]' | json2 -a name
+trent
+ewan
+$ echo '[{"name":"trent", "age":38}, {"name":"ewan", "age":4}]' | json3 -a name
+trent
+ewan
+```
