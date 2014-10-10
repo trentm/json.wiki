@@ -14,7 +14,10 @@ Extracting the keys is simple; we just use the Lookups feature - http://trentm.c
 
 I have a daily task that needs to process RADIUS records in chronological order but they are split across several files so I do this:
 
-    gen-days-records | json -ga -d "    " -e 'this.self = JSON.stringify(this);this.ord = this["Acct-Status-Type"][2];' Timestamp ord self | sort -k1n -k2r | cut -f 1,2 --complement
+    gen-days-records | 
+      json -ga -d "    " -e 'this.self = JSON.stringify(this);this.ord = this["Acct-Status-Type"][2];' Timestamp ord self |
+      sort -k1n -k2r |
+      cut -f 1,2 --complement
 
 
 I've added 2 fields to the original record.  _self_ is the JSON of the original input record and _ord_ is derived from one of the fields.  _Timestamp_ and _ord_ are the keys I want to sort on.  The **cut** removes the sort keys leaving a sorted JSON stream.
@@ -25,7 +28,12 @@ Incidentally, that's a a TAB character in the -d argument because that works bet
 
 
 Sorting can lead to other things like finding unique entries.  Here's me checking to see if a session-id is ever re-used:
-    cat-all-records | json -ga0 -e 'delete this.Timestamp;' -c 'this["Acct-Status-Type"] ==  "Start"' | sort -u | json -ga Acct-Session-Id  | uniq -d
+
+    cat-all-records |
+      json -ga0 -e 'delete this.Timestamp;' -c 'this["Acct-Status-Type"] ==  "Start"' |
+      sort -u |
+      json -ga Acct-Session-Id |
+      uniq -d
 
 The first call to **json** prints a single line for every Start record (minus the _Timestamp_).  Assuming the fields in the record always occur in the same order the rest of the pipeline will print any session-ids that occur in records with different parameters (eg username or host).
 
