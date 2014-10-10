@@ -2,7 +2,7 @@ This short article is based on the author's response to a request I submitted.
 
 **json** is a great tool for filtering and tweaking JSON but sometimes you want to use some of the other unix tools for your input.  The most obvious one is **sort**. **sort** is powerful and efficient but, like many unix tools, only works with single line records.  To use it with JSON records we can use the decorate-sort-undecorate pattern.
 
-So the first task is to convert your JSON into decorated single line records.  The decorations are the keys to be sorted on and the payload is the original JSON.  We need the output to be lines like:
+So the first task is to convert your JSON into decorated single line records.  The decorations are the keys to be sorted on and the payload is the original JSON squeezed onto a single line.  We need the output to be lines like:
 
     k1 k2 ... { .. JSON .. }
 
@@ -25,7 +25,6 @@ I've added 2 fields to the original record.  _self_ is the JSON of the original 
 My application likes to get JSON one line at a time but if you just want to view the output you could pipe the final stage into **json** again to pretty print it.
 
 Incidentally, that's a a TAB character in the -d argument because that works better for **cut** and some other programs.
-
 
 Sorting can lead to other things like finding unique entries.  Here's me checking to see if a session-id is ever re-used:
 
@@ -50,8 +49,8 @@ No need for JSON in the output this time.  This example modifies the fields befo
 
 ### Some Notes
 
- 1. when sorting the decorated output it's probably better to be explicit about which keys to sort on so the JSON itself is not considered
- 2. all the examples assume streaming input, I imagine it would work for a single nested JSON object (eg an array) but you'd probably have to reconstruct the delimiters(?)
+ 1. When sorting the decorated output it's probably better to be explicit about which keys to sort on so the JSON itself is not considered.  Putting the json field last seems the easiest to me.
+ 2. All the examples assume streaming input, I imagine it would work for a single nested JSON object (eg an array) but you'd probably have to reconstruct the delimiters(?)
  3. The JSON output can have spaces so be careful about programs that simply split fields on whitespace.  However it can't have TABs (or newlines).
  4. If you are using the record's JSON as a payload, make sure you store it after you've removed or added fields.
 
